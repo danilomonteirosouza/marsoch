@@ -1,78 +1,80 @@
 # MARSOCH — Machine Learning Repository to Social Histories
 
-Base de referência para **classificar o perfil comunicativo de crianças com Transtorno do Espectro Autista (TEA)** e **especificar Histórias Sociais adequadas a esse perfil**. Ela integra dois instrumentos clínicos:
+MARSOCH is a reference dataset for **classifying the communicative profile of children with Autism Spectrum Disorder (ASD)** and for **specifying Social Stories suited to that profile**. It integrates two clinical instruments:
 
-- **PROC**: Protocolo de Observação Comportamental (Zorzi & Hage, 2004), que avalia habilidades comunicativas, compreensão da linguagem e desenvolvimento cognitivo de crianças de 12 a 48 meses;
-- **Communication Matrix** (Rowland), que classifica a comunicação expressiva em 7 níveis, do comportamento pré-intencional à linguagem.
+- **PROC** (*Protocolo de Observação Comportamental*, Behavioral Observation Protocol; Zorzi & Hage, 2004), which assesses communicative skills, language comprehension, and cognitive development in children aged 12 to 48 months;
+- the **Communication Matrix** (Rowland), which classifies expressive communication into seven levels, from pre-intentional behavior to language.
 
-A v2 acrescenta o **perfil sensorial**: os quadrantes de Dunn e a reatividade em 5 modalidades (DSM-5). Ela traz também a **especificação da História Social** (`hs_*`), que é o insumo do módulo generativo do PROTEA-M. A base é **agnóstica ao cenário**: descreve só a criança, e o cenário (enchente, incêndio, evacuação, ida ao médico…) é escolhido no módulo generativo. Até onde foi possível verificar, não existe na literatura outra base estruturada que integre o PROC à Communication Matrix e esteja organizada para aprendizado de máquina.
+Version 2 adds a **sensory profile**, based on Dunn's quadrants and on reactivity in five sensory modalities (DSM-5). It also provides a **Social Story specification** (`hs_*` columns), which serves as the input to the generative module of the PROTEA-M framework. The dataset is **scenario-agnostic**: it describes only the child, and the scenario (a flood, a fire, an evacuation, a doctor's visit, etc.) is chosen in the generative module. To the best of our knowledge, no other structured dataset in the literature integrates the PROC with the Communication Matrix and is organized for machine learning.
 
-> **Status (v2.2.0):** 3.500 registros **sintéticos**. As regras de geração derivam da literatura e foram aplicadas computacionalmente. A revisão clínica pela **Fga. Alexssandra Katherine** está **pendente**. Valores, regras e pontuações podem mudar depois dela. A pontuação PROC segue a transcrição do formulário (pontos por item); a regra de soma de cada subseção e os itens incluídos na v2.1 ainda precisam ser conferidos com o livro do PROC (Zorzi & Hage, 2004).
+> **Status (v2.2.0):** 3,500 **synthetic** records. The generation rules are derived from the literature and applied computationally. The clinical review by speech-language pathologist **Alexssandra Katherine** is **pending**, and values, rules, and scores may change afterwards. The PROC scores follow a transcription of the official form (points per item); the summation rule for each subsection and the items added in v2.1 still need to be checked against the PROC manual (Zorzi & Hage, 2004).
 
-## Conteúdo
+> **Language note:** this README is in English. Column names, category values, the text version of the dataset, and the codebook are in Brazilian Portuguese, the language of the clinical instruments.
 
-| Arquivo | O que é |
+## Contents
+
+| File | Description |
 |---|---|
-| `marsoch.csv` | Modelo de domínio validado: os valores aceitos em cada coluna. **Fonte; não é alterado pelos scripts.** |
-| `v2/marsoch_v2.csv` | **A base**: 3.500 registros com colunas numéricas (só `id` é texto); separador vírgula, UTF-8 |
-| `v2/marsoch_v2_texto.xlsx` | A mesma base em **texto** (mesmas crianças e `id`s; cada código vira a categoria por extenso), em planilha Excel já separada em colunas, com cabeçalho congelado e filtro, para leitura humana e revisão clínica. A conversão é 1:1 e reversível (codebook, seção 1.1). Para ML, use o CSV numérico |
-| `v2/codebook.md` | Dicionário de dados detalhado: cada variável, código, decisão, regra de geração e fonte científica; resultados de referência; mapeamentos em JSON |
-| `gerar_marsoch_v2.py` | Gera `v2/marsoch_v2.csv`, `v2/marsoch_v2_texto.xlsx` e chama `codebook_v2.py` (somente biblioteca padrão; semente fixa 20261129, resultado idêntico byte a byte) |
-| `gerar_marsoch.py` | Regras da v1: categorias dos itens, comportamentos da Matriz, contexto, oralidade por nível e tabela de cruzamento, **importados pela v2** (não apagar). Os itens e a pontuação PROC da v2.1 estão em `gerar_marsoch_v2.py` |
-| `codebook_v2.py` | Escreve `v2/codebook.md` |
-| `validar_marsoch_v2.py` | Integridade e modelos de referência; grava `validacao_v2.json` (requer `numpy`, `scipy`, `scikit-learn`) |
-| `validacao_v2.json` | Resultado da última validação, lido pelo codebook |
-| `requirements-validacao.txt` | Dependências da validação |
+| `marsoch.csv` | Validated domain model: the accepted values for each column. **Source file; never modified by the scripts.** |
+| `v2/marsoch_v2.csv` | **The dataset**: 3,500 records with numeric columns (only `id` is text); comma-separated, UTF-8 |
+| `v2/marsoch_v2_texto.xlsx` | The same dataset in **text form** (same children and `id`s; each code is replaced by its full category label), as an Excel spreadsheet already split into columns, with a frozen header and filters, for human reading and clinical review. The conversion is one-to-one and reversible (codebook, Section 1.1). Use the numeric CSV for machine learning. |
+| `v2/codebook.md` | Detailed data dictionary: every variable, code, design decision, generation rule, and scientific source; reference results; JSON mappings |
+| `gerar_marsoch_v2.py` | Generates `v2/marsoch_v2.csv` and `v2/marsoch_v2_texto.xlsx`, and calls `codebook_v2.py` (standard library only; fixed seed 20261129; byte-for-byte identical output) |
+| `gerar_marsoch.py` | v1 rules (item categories, Communication Matrix behaviors, context, speech use by level, and the PROC-to-Matrix crosswalk table), **imported by v2** (do not delete). The PROC items and scoring introduced in v2.1 are in `gerar_marsoch_v2.py`. |
+| `codebook_v2.py` | Writes `v2/codebook.md` |
+| `validar_marsoch_v2.py` | Integrity checks and reference models; writes `validacao_v2.json` (requires `numpy`, `scipy`, and `scikit-learn`) |
+| `validacao_v2.json` | Results of the latest validation run, read by the codebook generator |
+| `requirements-validacao.txt` | Dependencies for the validation script |
 
-## Composição e balanceamento
+## Composition and balance
 
-- `nivel_matriz` 1–7: **500 registros por nível**.
-- `fold` 1–5: 100 por nível em cada fold. `particao`: 2.800 treino / 700 teste (teste = fold 5).
-- `subconjunto_binario == 1`: 375 registros de cada nível I–IV e todos os de V–VII, ou seja, **1.500 pré-simbólicos × 1.500 simbólicos**, balanceado também por fold.
+- `nivel_matriz` (Communication Matrix level, 1–7): **500 records per level**.
+- `fold` (1–5): 100 records per level in each fold. `particao` (split): 2,800 training / 700 test records (test = fold 5).
+- `subconjunto_binario == 1` (binary subset): 375 records from each of levels I–IV and all records from levels V–VII, that is, **1,500 pre-symbolic × 1,500 symbolic** records, also balanced across folds.
 
-## Tarefas
+## Tasks
 
-| Tarefa | Alvo | Linhas | Não use como entrada |
+| Task | Target | Rows | Do not use as input |
 |---|---|---|---|
-| Nível da Matriz (principal, ordinal) | `nivel_matriz` | todas | `alvo_binario`, `canal_comunicacao`, `proc_*`, `nivel_matriz_regra`, `hs_*`, `fold`, `particao`, `subconjunto_binario`, `id` |
-| Pré-simbólico × simbólico (CEFC) | `alvo_binario` | `subconjunto_binario == 1` | as mesmas, e também `nivel_matriz` |
-| Regressão da pontuação PROC | `proc_total` (ou uma área) | todas | os `proc_*` restantes, `nivel_matriz_regra`, alvos, `hs_*` |
-| Canal de comunicação | `canal_comunicacao` | todas | `usa_oralidade`, `nivel_matriz`, `alvo_binario`, `proc_*`, `nivel_matriz_regra`, `hs_*` |
+| Matrix level (main task, ordinal) | `nivel_matriz` | all | `alvo_binario`, `canal_comunicacao`, `proc_*`, `nivel_matriz_regra`, `hs_*`, `fold`, `particao`, `subconjunto_binario`, `id` |
+| Pre-symbolic vs. symbolic (CEFC) | `alvo_binario` | `subconjunto_binario == 1` | the same columns, plus `nivel_matriz` |
+| PROC score regression | `proc_total` (or one area score) | all | the remaining `proc_*` columns, `nivel_matriz_regra`, the targets, `hs_*` |
+| Communication channel | `canal_comunicacao` | all | `usa_oralidade`, `nivel_matriz`, `alvo_binario`, `proc_*`, `nivel_matriz_regra`, `hs_*` |
 
-As tarefas de nível usam **83 variáveis de entrada**: demografia, habilidades dialógicas (incluindo intenção comunicativa), funções comunicativas, oralidade e meios de comunicação (gestos, vocalizações e meios verbais), 38 comportamentos, compreensão, manipulação, simbolismo, brinquedo, imitação gestual e sonora, sínteses do PROC, contexto e perfil sensorial. O codebook (seção 4) marca quais entradas determinam o nível e quais são irrelevantes (sexo, ambiente, parceiro e perfil sensorial). Essa marcação é uma referência verdadeira para avaliar explicações no CEFC.
+The level tasks use **83 input variables**: demographics; dialogic skills (including communicative intent); communicative functions; speech use and means of communication (gestures, vocalizations, and verbal means); 38 behaviors; comprehension; object manipulation; symbolism; play organization; gestural and vocal imitation; PROC summary ratings; context; and the sensory profile. The codebook (Section 4) marks which inputs determine the level and which are irrelevant to it (sex, setting, communication partner, and the sensory profile). These labels provide a ground-truth reference for evaluating explanations with CEFC.
 
-As colunas `hs_*` não são entradas: elas são a **saída** que o módulo generativo usa (representação visual, quantidade de texto, ações por instrução, número de quadros, mediação do adulto, restrições auditiva, visual, tátil, vestibular e oral/olfativa, reforço de segurança e quadro de autorregulação). Elas são escritas de forma geral; o generativo aplica cada restrição aos estímulos do cenário escolhido (a restrição auditiva vale para a sirene da enchente e para o alarme de incêndio). O que depende da situação (os passos do cenário, os estímulos presentes, medos específicos da criança, quem a acompanha) não está na base: é parâmetro do generativo (codebook, seção 15). A avaliação clínica prevista na tese cobre só o cenário de inundação. Em produção, essas colunas são recalculadas a partir do nível previsto. Quando o CEFC retém a explicação (ABSTAIN), usa-se o formato conservador: o nível previsto menos 1, com todas as restrições sensoriais e mediação total. Detalhes nas seções 15 e 18 do codebook.
+The `hs_*` columns are not inputs. They are the **output** consumed by the generative module: visual representation, amount of text, actions per instruction, number of panels, adult mediation, auditory, visual, tactile, vestibular, and oral/olfactory restrictions, safety reinforcement, and a self-regulation panel. They are written in general terms, and the generative module applies each restriction to the stimuli of the chosen scenario (for example, the auditory restriction applies both to a flood siren and to a fire alarm). Situation-specific information (the steps of the scenario, the stimuli present, the child's specific fears, and who accompanies the child) is not part of the dataset; it is a parameter of the generative module (codebook, Section 15). The clinical evaluation planned in the thesis covers only the flood scenario. In production, these columns are recomputed from the predicted level. When CEFC withholds the explanation (ABSTAIN), the conservative format is used: the predicted level minus one, with all sensory restrictions enabled and full adult mediation. See Sections 15 and 18 of the codebook for details.
 
-## Resultados de referência (validação cruzada pela coluna `fold`)
+## Reference results (cross-validation using the `fold` column)
 
-| Modelo | Acurácia, 7 níveis | Acurácia, binário |
+| Model | Accuracy, 7 levels | Accuracy, binary |
 |---|---|---|
-| Gradient boosting (HistGB) | 0,950 | 0,986 |
-| Regressão logística | 0,949 | 0,992 |
-| SVM RBF (tese) | 0,945 | 0,991 |
-| Random forest | 0,938 | 0,981 |
-| Ensemble de ELM (tese) | 0,929 | 0,990 |
-| Árvore de decisão (tese) | 0,883 | 0,970 |
-| kNN k=7 (tese) | 0,838 | 0,976 |
+| Gradient boosting (HistGB) | 0.950 | 0.986 |
+| Logistic regression | 0.949 | 0.992 |
+| RBF SVM (thesis) | 0.945 | 0.991 |
+| Random forest | 0.938 | 0.981 |
+| ELM ensemble (thesis) | 0.929 | 0.990 |
+| Decision tree (thesis) | 0.883 | 0.970 |
+| kNN, k = 7 (thesis) | 0.838 | 0.976 |
 
-Os erros na tarefa de 7 níveis ficam entre níveis vizinhos (kappa ponderado quadrático ≥ 0,98). Na tarefa binária, todos os modelos ficam entre 0,970 e 0,992. A integridade foi verificada: 0 células vazias, 0 perfis duplicados e 0 violações das regras de coerência.
+In the seven-level task, errors occur between adjacent levels (quadratic weighted kappa ≥ 0.98). In the binary task, all models score between 0.970 and 0.992. Integrity was verified: no empty cells, no duplicate profiles, and no violations of the coherence rules. Because the data are synthetic, these results are intended for comparing methods, not for estimating clinical performance.
 
-## Como reproduzir
+## Reproducing the dataset
 
 ```bash
-python gerar_marsoch_v2.py                               # gera v2/marsoch_v2.csv, v2/marsoch_v2_texto.xlsx e v2/codebook.md
+python gerar_marsoch_v2.py                               # generates v2/marsoch_v2.csv, v2/marsoch_v2_texto.xlsx, and v2/codebook.md
 pip install -r requirements-validacao.txt
-python -X utf8 validar_marsoch_v2.py                     # gera validacao_v2.json
-python gerar_marsoch_v2.py                               # (opcional) regenera o codebook com os resultados
+python -X utf8 validar_marsoch_v2.py                     # generates validacao_v2.json
+python gerar_marsoch_v2.py                               # (optional) regenerates the codebook with the new results
 ```
 
-## Histórico
+## Version history
 
-- **v2.2.0 (2026-11-28):** nova coluna `hs_restricao_oral` (cheiros e sabores do cenário, para `reat_oral` = hiper-reativo); reforço de segurança vale também para situações de rotina ("comportamento seguro ou esperado"); codebook lista os parâmetros de cenário que o generativo deve receber. Demais valores idênticos aos da v2.1. Base oficial.
-- **v2.1.0 (2026-11-28):** pontuação PROC por item conforme o formulário (70/60/70); itens do PROC incluídos: intenção comunicativa, imitação gestual e sonora, enunciados de duas palavras; gestos e vocalizações em colunas separadas; compreensão verbal com ordens de uma ação com e sem gestos; especificação `hs_*` agnóstica ao cenário.
-- **v2.0.0 (2026-11-28):** 3.500 registros; perfil sensorial; especificação `hs_*`; alvos de 7 níveis e binário; codebook com fontes; pontuação PROC aproximada.
-- **v1.0.0 (2026-11-28):** 200 registros, sem perfil sensorial. Substituída pela v2 e removida; pode ser regenerada com `python gerar_marsoch.py`.
+- **v2.2.0 (2026-11-28):** new column `hs_restricao_oral` (smells and tastes in the scenario, for children with `reat_oral` = hyper-reactive); the safety reinforcement now also applies to routine situations ("safe or expected behavior"); the codebook lists the scenario parameters that the generative module must receive. All other values are identical to v2.1. Current official release.
+- **v2.1.0 (2026-11-28):** PROC item scores follow the official form (70/60/70); PROC items added: communicative intent, gestural and vocal imitation, and two-word utterances; gestures and vocalizations split into separate columns; verbal comprehension distinguishes one-step instructions with and without gestures; scenario-agnostic `hs_*` specification.
+- **v2.0.0 (2026-11-28):** 3,500 records; sensory profile; `hs_*` specification; seven-level and binary targets; codebook with sources; approximate PROC scores.
+- **v1.0.0 (2026-11-28):** 200 records without a sensory profile. Superseded by v2 and removed; it can be regenerated with `python gerar_marsoch.py`.
 
-## Como citar
+## How to cite
 
-Souza, D. M. *MARSOCH: base de referência para classificação do perfil comunicativo de crianças com TEA integrando PROC e Communication Matrix* (v2.2.0). Tese de doutorado, PPGEC/UPE, 2027.
+Souza, D. M. *MARSOCH: A Reference Dataset for Classifying the Communicative Profile of Children with ASD by Integrating the PROC and the Communication Matrix* (v2.2.0). Doctoral thesis, PPGEC/UPE, 2027.
