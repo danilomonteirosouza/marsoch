@@ -1,0 +1,116 @@
+{
+ "tarefas": {
+  "Tarefa 1: nivel_matriz (7 classes, 3.500 registros)": {
+   "ELM ensemble (tese; 5×600 Swish, λ=1)": {
+    "acc": 0.9291,
+    "bacc": 0.9291,
+    "f1": 0.9292,
+    "qwk": 0.991,
+    "mae": 0.0711
+   },
+   "SVM RBF (tese)": {
+    "acc": 0.9446,
+    "bacc": 0.9446,
+    "f1": 0.9446,
+    "qwk": 0.9931,
+    "mae": 0.0554
+   },
+   "kNN k=7 (tese)": {
+    "acc": 0.838,
+    "bacc": 0.838,
+    "f1": 0.8356,
+    "qwk": 0.9799,
+    "mae": 0.1629
+   },
+   "Árvore de decisão (tese)": {
+    "acc": 0.8834,
+    "bacc": 0.8834,
+    "f1": 0.8835,
+    "qwk": 0.9853,
+    "mae": 0.1169
+   },
+   "Regressão logística": {
+    "acc": 0.9486,
+    "bacc": 0.9486,
+    "f1": 0.9486,
+    "qwk": 0.9936,
+    "mae": 0.0514
+   },
+   "Random forest": {
+    "acc": 0.9377,
+    "bacc": 0.9377,
+    "f1": 0.9378,
+    "qwk": 0.9922,
+    "mae": 0.0623
+   },
+   "Gradient boosting (HistGB)": {
+    "acc": 0.9503,
+    "bacc": 0.9503,
+    "f1": 0.9504,
+    "qwk": 0.9937,
+    "mae": 0.05
+   }
+  },
+  "Tarefa 2: alvo_binario (subconjunto_binario, 3.000 registros)": {
+   "ELM ensemble (tese; 5×600 Swish, λ=1)": {
+    "acc": 0.99,
+    "bacc": 0.99,
+    "f1": 0.99,
+    "qwk": 0.98,
+    "mae": 0.01
+   },
+   "SVM RBF (tese)": {
+    "acc": 0.991,
+    "bacc": 0.991,
+    "f1": 0.991,
+    "qwk": 0.982,
+    "mae": 0.009
+   },
+   "kNN k=7 (tese)": {
+    "acc": 0.9763,
+    "bacc": 0.9763,
+    "f1": 0.9763,
+    "qwk": 0.9527,
+    "mae": 0.0237
+   },
+   "Árvore de decisão (tese)": {
+    "acc": 0.97,
+    "bacc": 0.97,
+    "f1": 0.97,
+    "qwk": 0.94,
+    "mae": 0.03
+   },
+   "Regressão logística": {
+    "acc": 0.992,
+    "bacc": 0.992,
+    "f1": 0.992,
+    "qwk": 0.984,
+    "mae": 0.008
+   },
+   "Random forest": {
+    "acc": 0.9813,
+    "bacc": 0.9813,
+    "f1": 0.9813,
+    "qwk": 0.9627,
+    "mae": 0.0187
+   },
+   "Gradient boosting (HistGB)": {
+    "acc": 0.9857,
+    "bacc": 0.9857,
+    "f1": 0.9857,
+    "qwk": 0.9713,
+    "mae": 0.0143
+   }
+  }
+ },
+ "checagens": {
+  "registros": 3500,
+  "células vazias": 0,
+  "perfis duplicados": 0,
+  "violações sem fala com meio oral": 0,
+  "violações nível×regra > 1": 0,
+  "violações hiper sem quadrante de limiar baixo": 0,
+  "maior |ρ| perfil sensorial × nível (esperado ≈ 0)": 0.023,
+  "menor ρ item PROC × nível (esperado > 0)": 0.304
+ }
+}
