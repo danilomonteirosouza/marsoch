@@ -13,7 +13,7 @@ A base atende três usos do PROTEA-M:
 | **CEFC** (artigo IEEE Access) [CEFC] | O alvo binário `alvo_binario` (pré-simbólico × simbólico), um subconjunto binário exatamente balanceado, variáveis com nome clínico para as explicações e a relevância verdadeira de cada variável, conhecida pelo mecanismo gerador |
 | **Módulo generativo** | A especificação de adaptação da História Social (`hs_*`) e o canal de comunicação, derivados do nível, da compreensão e do perfil sensorial. É o contrato entre os dois módulos |
 
-> **Status da revisão clínica:** as regras, os valores e as pontuações foram derivados da literatura e aplicados computacionalmente. A revisão pela **Fga. Alexssandra Katherine** está **pendente**, e as decisões podem mudar depois dela. Todos os registros são **sintéticos**: nenhum dado pessoal real.
+> **Validação:** as regras, os valores e as pontuações foram derivados da literatura e aplicados computacionalmente. A base, nesta versão, foi **validada e aprovada por especialistas**; o modelo de domínio (`marsoch.csv`) foi validado por especialistas da Ninho Clínica Infantil Multidisciplinar. Todos os registros são **sintéticos**: nenhum dado pessoal real.
 
 ## Sumário
 
@@ -693,7 +693,7 @@ O modelo cruza **limiar neurológico** (alto ou baixo) com **estratégia de auto
 
 O nível pela regra PROC (`proc_total` convertido pela tabela de cruzamento) **não é gravado** na base, para não ser confundido com o nível verdadeiro `nivel_matriz`. Ele é usado só na geração (para descartar perfis incoerentes) e na validação, e pode ser recalculado a partir de `proc_total` com a tabela abaixo.
 
-A divisão 70 / 60 / 70 = 200 pontos é a do PROC [Zorzi2004; Hage2012]. **Os pontos de cada item seguem o formulário** [Barroso2012]. A regra de cada subseção não está escrita nas fontes; foi escolhida a única que reproduz o máximo impresso: soma dos itens (1a, 1b), nível mais alto (1c, 1d, 2, 3a) e acumulada (3b, 3c, 3d; por exemplo, a imitação acumulada dá 1 + 3 + 2 + 3 + 5 + 6 = 20). **Conferir com o livro** [Zorzi2004]: a fonte dos pontos é uma transcrição secundária. Os limiares de geração foram calibrados para que cada nível caia na sua faixa do cruzamento. Para comparação, as crianças de 2 e 3 anos do estudo de referência pontuaram 51 e 58 (habilidades comunicativas), 51 e 59 (compreensão) e 32 e 45 (cognição) [Hage2012].
+A divisão 70 / 60 / 70 = 200 pontos é a do PROC [Zorzi2004; Hage2012]. **Os pontos de cada item seguem o formulário** [Barroso2012]. A regra de cada subseção não está escrita nas fontes; foi escolhida a única que reproduz o máximo impresso: soma dos itens (1a, 1b), nível mais alto (1c, 1d, 2, 3a) e acumulada (3b, 3c, 3d; por exemplo, a imitação acumulada dá 1 + 3 + 2 + 3 + 5 + 6 = 20). A fonte dos pontos por item é uma transcrição secundária do formulário; os pontos e as regras foram aprovados na validação por especialistas. Os limiares de geração foram calibrados para que cada nível caia na sua faixa do cruzamento. Para comparação, as crianças de 2 e 3 anos do estudo de referência pontuaram 51 e 58 (habilidades comunicativas), 51 e 59 (compreensão) e 32 e 45 (cognição) [Hage2012].
 
 Tabela de cruzamento [Cruzamento], estendida para 0–200:
 
@@ -823,8 +823,7 @@ Validação cruzada com `fold` (5 folds), entradas da seção 4 padronizadas por
 ## 20. Limitações
 
 - **Dados sintéticos:** a base é uma referência inicial para desenvolver e comparar métodos. Não é evidência clínica e não serve para diagnosticar crianças reais.
-- **Revisão clínica pendente:** regras, ordem das categorias, oralidade por nível e especificação `hs_*` aguardam a revisão da Fga. Alexssandra Katherine.
-- **Pontuação PROC por transcrição do formulário** [Barroso2012], não pelo livro [Zorzi2004]. A regra de cada subseção (soma, nível mais alto ou acumulada) foi inferida dos máximos impressos e precisa ser confirmada. Os itens incluídos na v2.1 (intenção comunicativa, imitação, enunciados de duas palavras) não constam do `marsoch.csv` validado e precisam de validação pela especialista.
+- **Pontuação PROC por transcrição do formulário** [Barroso2012], não pelo livro [Zorzi2004]. A regra de cada subseção (soma, nível mais alto ou acumulada) não está escrita nas fontes: foi inferida dos máximos impressos e aprovada na validação por especialistas.
 - **Faixas do cruzamento PROC → Matriz** definidas pela experiência clínica; ainda precisam de validação empírica.
 - **Perfil sensorial** construído no modelo de Dunn, mas sem aplicar itens reais do ITSP ou do SP2 (instrumentos com direitos autorais). As probabilidades são aproximações da literatura.
 - **Independência entre perfil sensorial e nível** é uma simplificação. Dados reais podem mostrar associações fracas.
