@@ -1,4 +1,4 @@
-# MARSOCH v2.2.0 — Codebook
+# MARSOCH v2.2.1 — Codebook
 
 **MARSOCH** (*Machine Learning Repository to Social Histories*) é a base de dados do framework **PROTEA-M**. Esta versão integra três referências clínicas numa única tabela pronta para aprendizado de máquina:
 1. **PROC**, Protocolo de Observação Comportamental [Zorzi2004; Hage2012], que avalia habilidades comunicativas, compreensão da linguagem oral e aspectos cognitivos de crianças de 12 a 48 meses;
@@ -43,7 +43,7 @@ A base atende três usos do PROTEA-M:
 ## 1. Arquivo e formato
 
 - Arquivo: `marsoch_v2.csv`. CSV com separador **vírgula**, UTF-8 sem BOM, cabeçalho na 1ª linha.
-- **3500 linhas** (uma criança sintética por linha) e **107 colunas**.
+- **3500 linhas** (uma criança sintética por linha) e **105 colunas**.
 - Todas as colunas são **numéricas inteiras**, exceto `id`. O significado de cada código está neste codebook e no Apêndice A.
 - Sem valores ausentes. Quando um campo não se aplica à criança (por exemplo, meio oral de uma criança que não fala), o valor é o código 0 = "não se aplica".
 - Gerado por `dados/marsoch/gerar_marsoch_v2.py` (biblioteca padrão do Python), com semente **20261129**. A execução é determinística: gera o mesmo arquivo byte a byte.
@@ -52,7 +52,7 @@ A base atende três usos do PROTEA-M:
 
 ### 1.1 Versão textual (`marsoch_v2_texto.xlsx`)
 
-- Mesmas **3500 crianças**, mesmos `id`s e mesma ordem de `marsoch_v2.csv`, com cada código substituído pelo texto correspondente do dicionário deste codebook (Apêndice A). Planilha Excel com uma aba, **68 colunas**, já separada em colunas: cabeçalho em negrito, 1ª linha e coluna `ID` congeladas, filtro em todas as colunas e larguras ajustadas. Idade, pontuações PROC e fold são células numéricas.
+- Mesmas **3500 crianças**, mesmos `id`s e mesma ordem de `marsoch_v2.csv`, com cada código substituído pelo texto correspondente do dicionário deste codebook (Apêndice A). Planilha Excel com uma aba, **64 colunas**, já separada em colunas: cabeçalho em negrito, 1ª linha e coluna `ID` congeladas, filtro em todas as colunas e larguras ajustadas. Idade, pontuações PROC e fold são células numéricas.
 - Serve para leitura humana e para a revisão clínica. **Para treinar modelos, use `marsoch_v2.csv`**: os scripts e o módulo preditivo leem CSV.
 - Gerada pelo próprio `gerar_marsoch_v2.py`, só com a biblioteca padrão do Python (sem dependências) e com resultado idêntico byte a byte a cada execução.
 - Os cabeçalhos seguem os nomes do `marsoch.csv`, com a grafia corrigida (ex.: "response ao interlocutor" → "Responde ao interlocutor"; "lingaguem" → "linguagem"). Os valores usam a mesma grafia corrigida das listas de categorias.
@@ -60,10 +60,10 @@ A base atende três usos do PROTEA-M:
   - itens ordinais (habilidades dialógicas, funções, gestos, vocalizações, compreensão, manipulação, simbolismo, brinquedo, imitação, sínteses do PROC, suporte): o código *k* vira a *k*-ésima categoria (contando de 0);
   - one-hot (`ambiente_*`, `parceiro_*`): uma única coluna com o valor marcado;
   - multi-hot (`comp_01`…`comp_38`): uma coluna "Descrição do comportamento" com os comportamentos presentes separados por " | " ("nenhum registrado" se nenhum);
-  - `sexo_f`: masculino/feminino; `usa_oralidade` e `subconjunto_binario`: não/sim; `particao`: treino/teste; níveis em algarismos romanos mais o nome do nível;
+  - `sexo_f`: masculino/feminino; `usa_oralidade` e `subconjunto_binario`: não/sim; nível em algarismos romanos mais uma coluna com o nome do nível;
   - perfil sensorial: "desempenho típico", "diferença provável", "diferença definitiva" e "hiporreativo", "típico", "hiper-reativo";
   - `hs_*`: a instrução por extenso (seção 15); restrições com 0 aparecem como "não se aplica".
-- Pontuações PROC, idade e fold continuam numéricas. Há duas colunas que não existem na versão numérica: `Versão da base` e `Status da revisão clínica` (= pendente).
+- Pontuações PROC, idade e fold continuam numéricas. A única coluna que não existe na versão numérica é "Nome do nível da Matriz", para facilitar a leitura.
 - A conversão é 1:1 e reversível: decodificar o texto de volta reproduz `marsoch_v2.csv` sem nenhuma diferença.
 
 ## 2. Decisões de projeto (resumo)
@@ -132,10 +132,10 @@ Informa ao módulo generativo **por qual canal** a criança se expressa e, porta
 
 | Tarefa | Alvo | Filtro de linhas | **Não use como entrada** |
 |---|---|---|---|
-| Classificação ordinal de 7 níveis (principal) | `nivel_matriz` | todas | `alvo_binario`, `canal_comunicacao`, `proc_*`, `nivel_matriz_regra`, `hs_*`, `fold`, `particao`, `subconjunto_binario`, `id` |
+| Classificação ordinal de 7 níveis (principal) | `nivel_matriz` | todas | `alvo_binario`, `canal_comunicacao`, `proc_*`, `hs_*`, `fold`, `subconjunto_binario`, `id` |
 | Classificação binária (CEFC) | `alvo_binario` | `subconjunto_binario == 1` | idem, e também `nivel_matriz` |
-| Regressão da pontuação PROC | `proc_total` (ou uma das 3 áreas) | todas | `proc_*` restantes, `nivel_matriz_regra`, alvos, `hs_*` |
-| Canal de comunicação | `canal_comunicacao` | todas | `usa_oralidade`, `nivel_matriz`, `alvo_binario`, `proc_*`, `nivel_matriz_regra`, `hs_*` |
+| Regressão da pontuação PROC | `proc_total` (ou uma das 3 áreas) | todas | `proc_*` restantes, alvos, `hs_*` |
+| Canal de comunicação | `canal_comunicacao` | todas | `usa_oralidade`, `nivel_matriz`, `alvo_binario`, `proc_*`, `hs_*` |
 
 Para as tarefas de nível, as **83 variáveis de entrada** são: demografia, habilidades dialógicas, funções comunicativas, oralidade e meios, comportamentos, simbolismo, compreensão e cognição, sínteses do PROC, contexto e perfil sensorial (seções 5–13).
 
@@ -690,13 +690,14 @@ O modelo cruza **limiar neurológico** (alto ou baixo) com **estratégia de auto
 | `proc_compreensao` | 0–60 | 2 `compreensao_verbal` (0, 10, 20, 30, 40, 50, 60, 60; nível mais alto) |
 | `proc_cognitivo` | 0–70 | 3a `manipulacao_objetos` (até 10, nível mais alto) + 3b `simbolismo` (até 20, acumulada) + 3c `organizacao_brinquedo` (até 20, acumulada) + 3d imitação gestual (até 4) e sonora (até 16), acumulada |
 | `proc_total` | 0–200 | soma das três áreas |
-| `nivel_matriz_regra` | 1–7 | `proc_total` convertido pela tabela de cruzamento |
+
+O nível pela regra PROC (`proc_total` convertido pela tabela de cruzamento) **não é gravado** na base, para não ser confundido com o nível verdadeiro `nivel_matriz`. Ele é usado só na geração (para descartar perfis incoerentes) e na validação, e pode ser recalculado a partir de `proc_total` com a tabela abaixo.
 
 A divisão 70 / 60 / 70 = 200 pontos é a do PROC [Zorzi2004; Hage2012]. **Os pontos de cada item seguem o formulário** [Barroso2012]. A regra de cada subseção não está escrita nas fontes; foi escolhida a única que reproduz o máximo impresso: soma dos itens (1a, 1b), nível mais alto (1c, 1d, 2, 3a) e acumulada (3b, 3c, 3d; por exemplo, a imitação acumulada dá 1 + 3 + 2 + 3 + 5 + 6 = 20). **Conferir com o livro** [Zorzi2004]: a fonte dos pontos é uma transcrição secundária. Os limiares de geração foram calibrados para que cada nível caia na sua faixa do cruzamento. Para comparação, as crianças de 2 e 3 anos do estudo de referência pontuaram 51 e 58 (habilidades comunicativas), 51 e 59 (compreensão) e 32 e 45 (cognição) [Hage2012].
 
 Tabela de cruzamento [Cruzamento], estendida para 0–200:
 
-| `proc_total` | `nivel_matriz_regra` | `proc_total` observado no nível (mín / média / máx) |
+| `proc_total` | Nível pela regra | `proc_total` observado no nível (mín / média / máx) |
 |---|---|---|
 | 0–20 | 1 | 0 / 5.3 / 22 |
 | 21–40 | 2 | 1 / 24.1 / 52 |
@@ -706,7 +707,7 @@ Tabela de cruzamento [Cruzamento], estendida para 0–200:
 | 101–120 | 6 | 91 / 118.1 / 149 |
 | 121–200 | 7 | 109 / 153.0 / 198 |
 
-Concordância entre `nivel_matriz` e `nivel_matriz_regra`: **73.5% exata** e **100.0% dentro de ±1 nível**. Perfis a mais de 1 nível de distância são descartados na geração. As divergências de 1 nível representam casos de fronteira, como acontece na avaliação clínica real.
+Concordância entre `nivel_matriz` e o nível pela regra PROC: **73.5% exata** e **100.0% dentro de ±1 nível**. Perfis a mais de 1 nível de distância são descartados na geração. As divergências de 1 nível representam casos de fronteira, como acontece na avaliação clínica real.
 
 ## 15. Especificação da História Social (`hs_*`)
 
@@ -756,7 +757,7 @@ O CEFC decide se a **explicação** da predição é liberada (EXPLAIN) ou retid
 
 - `nivel_matriz`: **500 por nível** (7 classes exatamente balanceadas).
 - `fold` (1–5): estratificado por nível, **100 por nível em cada fold** (fold 1 = 700, fold 2 = 700, fold 3 = 700, fold 4 = 700, fold 5 = 700).
-- `particao`: 0 = treino, 1 = teste (teste = fold 5): **2800 treino / 700 teste**, também balanceado por nível.
+- **Protocolo da tese** (validação cruzada aninhada): em cada rodada *k* = 1…5, teste = `fold == k` (20%, 700 registros, 100 por nível) e treino externo = demais folds (80%, 2.800). Dentro do treino externo, o código de treino faz a validação cruzada interna (K_in = 3) para escolher os hiperparâmetros e depois divide o treino externo em D_fit (64% da base) e D_cal (16% da base, calibração). Essas divisões internas não são gravadas na base: dependem da rodada externa e são geradas pelo código com semente fixa. Para uma divisão única, use teste = `fold == 5`.
 - `subconjunto_binario`: 1 = participa da tarefa binária balanceada. Inclui 375 registros de cada nível I–IV (75 por fold) e todos os registros dos níveis V–VII: **1500 × 1500**, também balanceado por fold.
 - O protocolo interno do CEFC (30% treino / 50% calibração / 20% teste, com a calibração dividida em 20/20/60) é aplicado pelo próprio código do CEFC sobre as linhas escolhidas.
 
@@ -1061,10 +1062,6 @@ Validação cruzada com `fold` (5 folds), entradas da seção 4 padronizadas por
     "0": "adulto lê, modela e conduz fisicamente cada passo",
     "1": "adulto lê e aponta cada quadro; criança observa e imita",
     "2": "leitura compartilhada: criança acompanha e responde"
-  },
-  "particao": {
-    "0": "treino",
-    "1": "teste"
   }
 }
 ```

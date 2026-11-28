@@ -19,7 +19,7 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gerar_marsoch as v1  # noqa: E402
 
-VERSAO = "2.2.0"
+VERSAO = "2.2.1"
 SEMENTE = 20261129
 N_POR_NIVEL = 500                      # 7 × 500 = 3.500 registros
 N_BINARIO_POR_NIVEL_PRE = 375          # subconjunto binário: 4 × 375 = 1.500 pré-simbólicos
@@ -432,7 +432,6 @@ def gerar():
         rng.shuffle(ordem)
         for j, r in enumerate(ordem):
             r["fold"] = j % 5 + 1                       # 100 por nível em cada fold
-            r["particao"] = 1 if r["fold"] == 5 else 0  # 1 = teste
         ordem2 = list(lst)
         rng.shuffle(ordem2)
         # subconjunto binário balanceado: 375 por nível I–IV, todos de V–VII,
@@ -478,10 +477,10 @@ COLUNAS = (["id", "idade_meses", "sexo_f"] + COLS_DIALOGO + COLS_FUNCOES
            + COLS_COMP + COLS_PROC_ORD + COLS_SINTESE
            + COLS_AMB + COLS_PAR + ["suporte_necessario"]
            + COLS_QUAD + COLS_MOD
-           + ["proc_expressiva", "proc_compreensao", "proc_cognitivo", "proc_total", "nivel_matriz_regra"]
+           + ["proc_expressiva", "proc_compreensao", "proc_cognitivo", "proc_total"]
            + ["nivel_matriz", "alvo_binario", "canal_comunicacao"]
            + COLS_HS
-           + ["fold", "particao", "subconjunto_binario"])
+           + ["fold", "subconjunto_binario"])
 
 ENTRADAS_NIVEL = (["idade_meses", "sexo_f"] + COLS_DIALOGO + COLS_FUNCOES + ["usa_oralidade"] + COLS_MEIOS
                   + ["meio_com_oralidade", "contextualizacao_linguagem"] + COLS_COMP + COLS_PROC_ORD
@@ -508,14 +507,14 @@ def linha(r):
     o["suporte_necessario"] = r["suporte_necessario"]
     for c in COLS_QUAD + COLS_MOD:
         o[c] = r[c]
-    for c in ["proc_expressiva", "proc_compreensao", "proc_cognitivo", "proc_total", "nivel_matriz_regra"]:
+    for c in ["proc_expressiva", "proc_compreensao", "proc_cognitivo", "proc_total"]:
         o[c] = r[c]
     o["nivel_matriz"] = r["nivel"]
     o["alvo_binario"] = int(r["nivel"] >= 5)
     o["canal_comunicacao"] = r["canal_comunicacao"]
     for c in COLS_HS:
         o[c] = r[c]
-    o["fold"], o["particao"], o["subconjunto_binario"] = r["fold"], r["particao"], r["subconjunto_binario"]
+    o["fold"], o["subconjunto_binario"] = r["fold"], r["subconjunto_binario"]
     return o
 
 
@@ -587,12 +586,12 @@ COLUNAS_TEXTO = (["ID", "Idade (meses)", "Sexo"]
                  + [NOME_TEXTO[c] for c in COLS_PROC_ORD + COLS_SINTESE]
                  + [NOME_QUAD[c] for c in COLS_QUAD] + [NOME_MOD[c] for c in COLS_MOD]
                  + ["PROC: pontuação expressiva", "PROC: pontuação compreensão", "PROC: pontuação cognitivo",
-                    "PROC: pontuação total", "Nível da Matriz pela regra PROC",
+                    "PROC: pontuação total",
                     "Nível da Matriz", "Nome do nível da Matriz", "Alvo binário", "Canal de comunicação",
                     "HS: representação visual", "HS: texto", "HS: ações por instrução", "HS: número de quadros",
                     "HS: mediação do adulto"]
                  + [h for _c, h, _t in HS_RESTRICOES]
-                 + ["Fold", "Partição", "Subconjunto binário", "Versão da base", "Status da revisão clínica"])
+                 + ["Fold", "Subconjunto binário"])
 
 
 def linha_texto(o):
@@ -616,7 +615,6 @@ def linha_texto(o):
     t["PROC: pontuação compreensão"] = o["proc_compreensao"]
     t["PROC: pontuação cognitivo"] = o["proc_cognitivo"]
     t["PROC: pontuação total"] = o["proc_total"]
-    t["Nível da Matriz pela regra PROC"] = ROMANO[o["nivel_matriz_regra"]]
     t["Nível da Matriz"] = ROMANO[o["nivel_matriz"]]
     t["Nome do nível da Matriz"] = v1.NIVEIS[o["nivel_matriz"]]
     t["Alvo binário"] = ALVO_BINARIO[o["alvo_binario"]]
@@ -630,10 +628,7 @@ def linha_texto(o):
     for c, h, txt in HS_RESTRICOES:
         t[h] = txt if o[c] else NAO_APLICAR
     t["Fold"] = o["fold"]
-    t["Partição"] = "teste" if o["particao"] else "treino"
     t["Subconjunto binário"] = SIM_NAO[o["subconjunto_binario"]]
-    t["Versão da base"] = VERSAO
-    t["Status da revisão clínica"] = "pendente"
     return t
 
 
@@ -763,11 +758,11 @@ def estatisticas(linhas, rej):
                       "base_inteira_0": sum(l["alvo_binario"] == 0 for l in linhas),
                       "base_inteira_1": sum(l["alvo_binario"] == 1 for l in linhas)}
     est["rejeitados"] = dict(sorted(rej.items()))
-    est["concordancia_regra"] = round(sum(l["nivel_matriz"] == l["nivel_matriz_regra"] for l in linhas) / len(linhas), 4)
-    est["dentro_1"] = round(sum(abs(l["nivel_matriz"] - l["nivel_matriz_regra"]) <= 1 for l in linhas) / len(linhas), 4)
+    regra = [v1.nivel_por_pontuacao(l["proc_total"]) for l in linhas]   # nível pela tabela de cruzamento (não gravado)
+    est["concordancia_regra"] = round(sum(l["nivel_matriz"] == r for l, r in zip(linhas, regra)) / len(linhas), 4)
+    est["dentro_1"] = round(sum(abs(l["nivel_matriz"] - r) <= 1 for l, r in zip(linhas, regra)) / len(linhas), 4)
     est["sexo_f"] = sum(l["sexo_f"] for l in linhas)
     est["folds"] = dict(sorted(Counter(l["fold"] for l in linhas).items()))
-    est["teste"] = sum(l["particao"] for l in linhas)
     dist = {}
     for c in COLUNAS:
         if c == "id":

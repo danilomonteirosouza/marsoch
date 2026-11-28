@@ -106,7 +106,7 @@ def main():
     chk["células vazias"] = sum(1 for r in rows for v in r.values() if v == "")
     chk["perfis duplicados"] = len(rows) - len({tuple(r[c] for c in feats) for r in rows})
     chk["violações sem fala com meio oral"] = sum(1 for r in rows if r["usa_oralidade"] == "0" and r["meio_com_oralidade"] != "0")
-    chk["violações nível×regra > 1"] = sum(1 for r in rows if abs(int(r["nivel_matriz"]) - int(r["nivel_matriz_regra"])) > 1)
+    chk["violações nível×regra > 1"] = sum(1 for r in rows if abs(int(r["nivel_matriz"]) - g.v1.nivel_por_pontuacao(int(r["proc_total"]))) > 1)
     chk["violações hiper sem quadrante de limiar baixo"] = sum(
         1 for r in rows for m in g.COLS_MOD
         if r[m] == "2" and max(int(r["sens_sensibilidade"]), int(r["sens_evitacao"])) == 0)

@@ -96,10 +96,10 @@ def escrever(caminho, g, est):
     a("  - itens ordinais (habilidades dialógicas, funções, gestos, vocalizações, compreensão, manipulação, simbolismo, brinquedo, imitação, sínteses do PROC, suporte): o código *k* vira a *k*-ésima categoria (contando de 0);")
     a("  - one-hot (`ambiente_*`, `parceiro_*`): uma única coluna com o valor marcado;")
     a(f"  - multi-hot (`comp_01`…`comp_38`): uma coluna \"Descrição do comportamento\" com os comportamentos presentes separados por \" | \" (\"{g.SEM_COMPORTAMENTO}\" se nenhum);")
-    a("  - `sexo_f`: masculino/feminino; `usa_oralidade` e `subconjunto_binario`: não/sim; `particao`: treino/teste; níveis em algarismos romanos mais o nome do nível;")
+    a("  - `sexo_f`: masculino/feminino; `usa_oralidade` e `subconjunto_binario`: não/sim; nível em algarismos romanos mais uma coluna com o nome do nível;")
     a("  - perfil sensorial: \"desempenho típico\", \"diferença provável\", \"diferença definitiva\" e \"hiporreativo\", \"típico\", \"hiper-reativo\";")
     a(f"  - `hs_*`: a instrução por extenso (seção 15); restrições com 0 aparecem como \"{g.NAO_APLICAR}\".")
-    a("- Pontuações PROC, idade e fold continuam numéricas. Há duas colunas que não existem na versão numérica: `Versão da base` e `Status da revisão clínica` (= pendente).")
+    a("- Pontuações PROC, idade e fold continuam numéricas. A única coluna que não existe na versão numérica é \"Nome do nível da Matriz\", para facilitar a leitura.")
     a("- A conversão é 1:1 e reversível: decodificar o texto de volta reproduz `marsoch_v2.csv` sem nenhuma diferença.\n")
 
     # ---------------------------------------------------------------
@@ -168,10 +168,10 @@ def escrever(caminho, g, est):
     # ---------------------------------------------------------------
     a("## 4. Tarefas de aprendizado e colunas permitidas\n")
     a("| Tarefa | Alvo | Filtro de linhas | **Não use como entrada** |\n|---|---|---|---|")
-    a("| Classificação ordinal de 7 níveis (principal) | `nivel_matriz` | todas | `alvo_binario`, `canal_comunicacao`, `proc_*`, `nivel_matriz_regra`, `hs_*`, `fold`, `particao`, `subconjunto_binario`, `id` |")
+    a("| Classificação ordinal de 7 níveis (principal) | `nivel_matriz` | todas | `alvo_binario`, `canal_comunicacao`, `proc_*`, `hs_*`, `fold`, `subconjunto_binario`, `id` |")
     a("| Classificação binária (CEFC) | `alvo_binario` | `subconjunto_binario == 1` | idem, e também `nivel_matriz` |")
-    a("| Regressão da pontuação PROC | `proc_total` (ou uma das 3 áreas) | todas | `proc_*` restantes, `nivel_matriz_regra`, alvos, `hs_*` |")
-    a("| Canal de comunicação | `canal_comunicacao` | todas | `usa_oralidade`, `nivel_matriz`, `alvo_binario`, `proc_*`, `nivel_matriz_regra`, `hs_*` |")
+    a("| Regressão da pontuação PROC | `proc_total` (ou uma das 3 áreas) | todas | `proc_*` restantes, alvos, `hs_*` |")
+    a("| Canal de comunicação | `canal_comunicacao` | todas | `usa_oralidade`, `nivel_matriz`, `alvo_binario`, `proc_*`, `hs_*` |")
     a(f"\nPara as tarefas de nível, as **{est['n_entradas']} variáveis de entrada** são: demografia, habilidades dialógicas, funções comunicativas, oralidade e meios, comportamentos, simbolismo, compreensão e cognição, sínteses do PROC, contexto e perfil sensorial (seções 5–13).\n")
     a("**Relevância verdadeira (mecanismo gerador).** As variáveis marcadas como *relevantes* nas seções 5–13 são geradas a partir do nível latente. "
       "As marcadas como *irrelevantes* (sexo, ambiente, parceiro e todo o perfil sensorial) são independentes do nível. "
@@ -341,17 +341,17 @@ def escrever(caminho, g, est):
     a("| `proc_expressiva` | 0–70 | 1a dialógicas (5 itens × 0/2/4 = 20) + 1b funções (6 × 0/1/2 + narrativa 0/1/3 = 15) + 1c meios (gestos 0/1/2/5 + verbais 7–15 se fala, ou vocalizações 0/1/2 se não fala = 20) + 1d contextualização (5/10/15 = 15) |")
     a("| `proc_compreensao` | 0–60 | 2 `compreensao_verbal` (0, 10, 20, 30, 40, 50, 60, 60; nível mais alto) |")
     a("| `proc_cognitivo` | 0–70 | 3a `manipulacao_objetos` (até 10, nível mais alto) + 3b `simbolismo` (até 20, acumulada) + 3c `organizacao_brinquedo` (até 20, acumulada) + 3d imitação gestual (até 4) e sonora (até 16), acumulada |")
-    a("| `proc_total` | 0–200 | soma das três áreas |")
-    a("| `nivel_matriz_regra` | 1–7 | `proc_total` convertido pela tabela de cruzamento |\n")
+    a("| `proc_total` | 0–200 | soma das três áreas |\n")
+    a("O nível pela regra PROC (`proc_total` convertido pela tabela de cruzamento) **não é gravado** na base, para não ser confundido com o nível verdadeiro `nivel_matriz`. Ele é usado só na geração (para descartar perfis incoerentes) e na validação, e pode ser recalculado a partir de `proc_total` com a tabela abaixo.\n")
     a("A divisão 70 / 60 / 70 = 200 pontos é a do PROC [Zorzi2004; Hage2012]. **Os pontos de cada item seguem o formulário** [Barroso2012]. A regra de cada subseção não está escrita nas fontes; foi escolhida a única que reproduz o máximo impresso: soma dos itens (1a, 1b), nível mais alto (1c, 1d, 2, 3a) e acumulada (3b, 3c, 3d; por exemplo, a imitação acumulada dá 1 + 3 + 2 + 3 + 5 + 6 = 20). "
       "**Conferir com o livro** [Zorzi2004]: a fonte dos pontos é uma transcrição secundária. "
       "Os limiares de geração foram calibrados para que cada nível caia na sua faixa do cruzamento. Para comparação, as crianças de 2 e 3 anos do estudo de referência pontuaram 51 e 58 (habilidades comunicativas), 51 e 59 (compreensão) e 32 e 45 (cognição) [Hage2012].\n")
     a("Tabela de cruzamento [Cruzamento], estendida para 0–200:\n")
-    a("| `proc_total` | `nivel_matriz_regra` | `proc_total` observado no nível (mín / média / máx) |\n|---|---|---|")
+    a("| `proc_total` | Nível pela regra | `proc_total` observado no nível (mín / média / máx) |\n|---|---|---|")
     for lo, hi, nv in v1.FAIXAS_PROC:
         mi, me, ma = est["proc"][nv]
         a(f"| {lo}–{hi} | {nv} | {mi} / {me} / {ma} |")
-    a(f"\nConcordância entre `nivel_matriz` e `nivel_matriz_regra`: **{pct(est['concordancia_regra'] * N, N)} exata** e **{pct(est['dentro_1'] * N, N)} dentro de ±1 nível**. "
+    a(f"\nConcordância entre `nivel_matriz` e o nível pela regra PROC: **{pct(est['concordancia_regra'] * N, N)} exata** e **{pct(est['dentro_1'] * N, N)} dentro de ±1 nível**. "
       "Perfis a mais de 1 nível de distância são descartados na geração. As divergências de 1 nível representam casos de fronteira, como acontece na avaliação clínica real.\n")
 
     a("## 15. Especificação da História Social (`hs_*`)\n")
@@ -407,7 +407,9 @@ def escrever(caminho, g, est):
     a("## 16. Partições e balanceamento\n")
     a(f"- `nivel_matriz`: **{g.N_POR_NIVEL} por nível** (7 classes exatamente balanceadas).")
     a(f"- `fold` (1–5): estratificado por nível, **100 por nível em cada fold** ({', '.join(f'fold {k} = {v}' for k, v in est['folds'].items())}).")
-    a(f"- `particao`: 0 = treino, 1 = teste (teste = fold 5): **{N - est['teste']} treino / {est['teste']} teste**, também balanceado por nível.")
+    a("- **Protocolo da tese** (validação cruzada aninhada): em cada rodada *k* = 1…5, teste = `fold == k` (20%, 700 registros, 100 por nível) e treino externo = demais folds (80%, 2.800). "
+      "Dentro do treino externo, o código de treino faz a validação cruzada interna (K_in = 3) para escolher os hiperparâmetros e depois divide o treino externo em D_fit (64% da base) e D_cal (16% da base, calibração). "
+      "Essas divisões internas não são gravadas na base: dependem da rodada externa e são geradas pelo código com semente fixa. Para uma divisão única, use teste = `fold == 5`.")
     a(f"- `subconjunto_binario`: 1 = participa da tarefa binária balanceada. Inclui 375 registros de cada nível I–IV (75 por fold) e todos os registros dos níveis V–VII: **{b['classe_0']} × {b['classe_1']}**, também balanceado por fold.")
     a("- O protocolo interno do CEFC (30% treino / 50% calibração / 20% teste, com a calibração dividida em 20/20/60) é aplicado pelo próprio código do CEFC sobre as linhas escolhidas.\n")
 
@@ -497,7 +499,6 @@ def escrever(caminho, g, est):
     mapa["hs_representacao_visual"] = {str(i): c for i, c in enumerate(g.HS_REPRESENTACAO)}
     mapa["hs_texto"] = {str(i): c for i, c in enumerate(g.HS_TEXTO)}
     mapa["hs_mediacao_adulto"] = {str(i): c for i, c in enumerate(g.HS_MEDIACAO)}
-    mapa["particao"] = {"0": "treino", "1": "teste"}
     a("```json")
     a(json.dumps(mapa, ensure_ascii=False, indent=2))
     a("```")

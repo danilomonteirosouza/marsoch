@@ -7,7 +7,7 @@ MARSOCH is a reference dataset for **classifying the communicative profile of ch
 
 Version 2 adds a **sensory profile**, based on Dunn's quadrants and on reactivity in five sensory modalities (DSM-5). It also provides a **Social Story specification** (`hs_*` columns), which serves as the input to the generative module of the PROTEA-M framework. The dataset is **scenario-agnostic**: it describes only the child, and the scenario (a flood, a fire, an evacuation, a doctor's visit, etc.) is chosen in the generative module. To the best of our knowledge, no other structured dataset in the literature integrates the PROC with the Communication Matrix and is organized for machine learning.
 
-> **Status (v2.2.0):** 3,500 **synthetic** records. The generation rules are derived from the literature and applied computationally. The clinical review by speech-language pathologist **Alexssandra Katherine** is **pending**, and values, rules, and scores may change afterwards. The PROC scores follow a transcription of the official form (points per item); the summation rule for each subsection and the items added in v2.1 still need to be checked against the PROC manual (Zorzi & Hage, 2004).
+> **Status (v2.2.1):** 3,500 **synthetic** records. The generation rules are derived from the literature and applied computationally. The clinical review by speech-language pathologist **Alexssandra Katherine** is **pending**, and values, rules, and scores may change afterwards. The PROC scores follow a transcription of the official form (points per item); the summation rule for each subsection and the items added in v2.1 still need to be checked against the PROC manual (Zorzi & Hage, 2004).
 
 > **Language note:** this README is in English. Column names, category values, the text version of the dataset, and the codebook are in Brazilian Portuguese, the language of the clinical instruments.
 
@@ -29,17 +29,17 @@ Version 2 adds a **sensory profile**, based on Dunn's quadrants and on reactivit
 ## Composition and balance
 
 - `nivel_matriz` (Communication Matrix level, 1–7): **500 records per level**.
-- `fold` (1–5): 100 records per level in each fold. `particao` (split): 2,800 training / 700 test records (test = fold 5).
+- `fold` (1–5): 100 records per level in each fold. It implements the thesis protocol: in each outer round *k*, the test set is `fold == k` (20%, 700 records) and the outer training set is the remaining folds (80%, 2,800 records). The inner cross-validation (K_in = 3) and the split of the outer training set into D_fit (64% of the data) and D_cal (16%, calibration) are performed by the training code and are not stored in the dataset. For a single split, use `fold == 5` as the test set.
 - `subconjunto_binario == 1` (binary subset): 375 records from each of levels I–IV and all records from levels V–VII, that is, **1,500 pre-symbolic × 1,500 symbolic** records, also balanced across folds.
 
 ## Tasks
 
 | Task | Target | Rows | Do not use as input |
 |---|---|---|---|
-| Matrix level (main task, ordinal) | `nivel_matriz` | all | `alvo_binario`, `canal_comunicacao`, `proc_*`, `nivel_matriz_regra`, `hs_*`, `fold`, `particao`, `subconjunto_binario`, `id` |
+| Matrix level (main task, ordinal) | `nivel_matriz` | all | `alvo_binario`, `canal_comunicacao`, `proc_*`, `hs_*`, `fold`, `subconjunto_binario`, `id` |
 | Pre-symbolic vs. symbolic (CEFC) | `alvo_binario` | `subconjunto_binario == 1` | the same columns, plus `nivel_matriz` |
-| PROC score regression | `proc_total` (or one area score) | all | the remaining `proc_*` columns, `nivel_matriz_regra`, the targets, `hs_*` |
-| Communication channel | `canal_comunicacao` | all | `usa_oralidade`, `nivel_matriz`, `alvo_binario`, `proc_*`, `nivel_matriz_regra`, `hs_*` |
+| PROC score regression | `proc_total` (or one area score) | all | the remaining `proc_*` columns, the targets, `hs_*` |
+| Communication channel | `canal_comunicacao` | all | `usa_oralidade`, `nivel_matriz`, `alvo_binario`, `proc_*`, `hs_*` |
 
 The level tasks use **83 input variables**: demographics; dialogic skills (including communicative intent); communicative functions; speech use and means of communication (gestures, vocalizations, and verbal means); 38 behaviors; comprehension; object manipulation; symbolism; play organization; gestural and vocal imitation; PROC summary ratings; context; and the sensory profile. The codebook (Section 4) marks which inputs determine the level and which are irrelevant to it (sex, setting, communication partner, and the sensory profile). These labels provide a ground-truth reference for evaluating explanations with CEFC.
 
@@ -70,11 +70,12 @@ python gerar_marsoch_v2.py                               # (optional) regenerate
 
 ## Version history
 
-- **v2.2.0 (2026-11-28):** new column `hs_restricao_oral` (smells and tastes in the scenario, for children with `reat_oral` = hyper-reactive); the safety reinforcement now also applies to routine situations ("safe or expected behavior"); the codebook lists the scenario parameters that the generative module must receive. All other values are identical to v2.1. Current official release.
+- **v2.2.1 (2026-11-28):** removed columns that no model uses and that could cause confusion: `particao` (duplicated `fold == 5`), `nivel_matriz_regra` (a second, rule-based level that could be mistaken for the true level; it can be recomputed from `proc_total`), and, in the text version, "Versão da base" and "Status da revisão clínica" (the version and review status are documented here and in the codebook). All other values are unchanged. Current official release.
+- **v2.2.0 (2026-11-28):** new column `hs_restricao_oral` (smells and tastes in the scenario, for children with `reat_oral` = hyper-reactive); the safety reinforcement now also applies to routine situations ("safe or expected behavior"); the codebook lists the scenario parameters that the generative module must receive. All other values are identical to v2.1.
 - **v2.1.0 (2026-11-28):** PROC item scores follow the official form (70/60/70); PROC items added: communicative intent, gestural and vocal imitation, and two-word utterances; gestures and vocalizations split into separate columns; verbal comprehension distinguishes one-step instructions with and without gestures; scenario-agnostic `hs_*` specification.
 - **v2.0.0 (2026-11-28):** 3,500 records; sensory profile; `hs_*` specification; seven-level and binary targets; codebook with sources; approximate PROC scores.
 - **v1.0.0 (2026-11-28):** 200 records without a sensory profile. Superseded by v2 and removed; it can be regenerated with `python gerar_marsoch.py`.
 
 ## How to cite
 
-Souza, D. M. *MARSOCH: A Reference Dataset for Classifying the Communicative Profile of Children with ASD by Integrating the PROC and the Communication Matrix* (v2.2.0). Doctoral thesis, PPGEC/UPE, 2027.
+Souza, D. M. *MARSOCH: A Reference Dataset for Classifying the Communicative Profile of Children with ASD by Integrating the PROC and the Communication Matrix* (v2.2.1). Doctoral thesis, PPGEC/UPE, 2027.
