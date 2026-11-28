@@ -9,7 +9,7 @@ que integra o PROC (Protocolo de Observação Comportamental, Zorzi & Hage, 2004
 - Pontuação PROC aproximada (70 expressiva / 60 compreensão / 70 cognitivo = 200),
   a ser substituída pela pontuação oficial do manual do PROC.
 - Regras clínicas derivadas da literatura, aplicadas computacionalmente.
-  Revisão clínica: Fga. Alexssandra Katherine — PENDENTE.
+  A versão atual da base (v2, gerar_marsoch_v2.py) foi validada e aprovada por especialistas.
 
 Uso:  python gerar_marsoch.py            (somente biblioteca padrão; semente fixa)
 Saída: v1/  (dataset legível, dataset numérico, codebook e planilhas de revisão)
@@ -527,8 +527,8 @@ def escrever_codebook(caminho):
     a(f"# MARSOCH v{VERSAO} — Dicionário de dados (codebook)\n")
     a("Gerado automaticamente por `gerar_marsoch.py`. Arquivos: `marsoch_v1.csv` (valores em texto) "
       "e `marsoch_v1_ml.csv` (codificação numérica). Separador `;`, UTF-8 com BOM.\n")
-    a("**Status:** revisão clínica pela Fga. Alexssandra Katherine **pendente**; valores, regras e pontuações "
-      "podem mudar após a revisão.\n")
+    a("**Status:** versão inicial (v1), anterior à validação por especialistas; valores, regras e pontuações "
+      "foram revistos na v2.\n")
     a("## Alvo e rótulos\n")
     a("| Coluna | Tipo | Descrição |\n|---|---|---|")
     a("| `nivel_matriz` | ordinal 1–7 | **Alvo principal.** Nível da Communication Matrix do perfil gerado pelas regras clínicas. |")
